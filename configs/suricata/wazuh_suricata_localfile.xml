@@ -1,0 +1,12 @@
+<ossec_config>
+  <!-- ===================================================================== -->
+  <!-- MODULE 5: WAZUH <-> SURICATA EVE.JSON FORWARDING SNIPPET              -->
+  <!-- Already enabled in configs/wazuh_manager/ossec.conf; merge into       -->
+  <!-- ubuntu-endpoint-01 /var/ossec/etc/ossec.conf if Suricata runs on the  -->
+  <!-- Linux endpoint VM instead of the Wazuh Manager VM.                    -->
+  <!-- ===================================================================== -->
+  <localfile>
+    <log_format>json</log_format>
+    <location>/var/log/suricata/eve.json</location>
+  </localfile>
+</ossec_config>

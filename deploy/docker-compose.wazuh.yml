@@ -1,0 +1,133 @@
+# ==============================================================================
+# WAZUH SIEM DOCKER COMPOSE - OPTIMIZED FOR 8GB RAM HOST
+# ==============================================================================
+# Services:
+#   1. wazuh.indexer: OpenSearch distributed analytics engine (Stores logs & alerts)
+#   2. wazuh.manager: Central analysis engine, decoders, rule matching & API
+#   3. wazuh.dashboard: Web UI (Kibana/OpenSearch Dashboards with Wazuh plugin)
+# ==============================================================================
+
+version: '3.8'
+
+services:
+  wazuh.indexer:
+    image: wazuh/wazuh-indexer:4.9.0
+    container_name: wazuh-indexer
+    hostname: wazuh.indexer
+    restart: unless-stopped
+    ports:
+      - "9200:9200"
+    environment:
+      - "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx1024m" # Tuned JVM heap for 8GB Mac
+      - "DISABLE_INSTALL_DEMO_CONFIG=true"
+      - "INDEXER_SECURITY_CONFIG_PATH=/usr/share/wazuh-indexer/plugins/opensearch-security/securityconfig"
+      - "CLUSTER_NAME=wazuh-cluster"
+      - "NODE_NAME=wazuh.indexer"
+      - "DISCOVERY_SERVICE=wazuh.indexer"
+      - "NETWORK_HOST=0.0.0.0"
+      - "INDEXER_PASSWORD=${WAZUH_INDEXER_PASSWORD:-SecretPassword123!}"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
+    volumes:
+      - wazuh-indexer-data:/var/lib/wazuh-indexer
+      - ./config/indexer/wazuh-indexer.yml:/usr/share/wazuh-indexer/opensearch.yml:ro
+      - ./certs/root-ca.pem:/usr/share/wazuh-indexer/certs/root-ca.pem:ro
+      - ./certs/root-ca.key:/usr/share/wazuh-indexer/certs/root-ca.key:ro
+      - ./certs/wazuh.indexer.pem:/usr/share/wazuh-indexer/certs/wazuh.indexer.pem:ro
+      - ./certs/wazuh.indexer-key.pem:/usr/share/wazuh-indexer/certs/wazuh.indexer-key.pem:ro
+      - ./certs/admin.pem:/usr/share/wazuh-indexer/certs/admin.pem:ro
+      - ./certs/admin-key.pem:/usr/share/wazuh-indexer/certs/admin-key.pem:ro
+    networks:
+      wazuh-soc-net:
+        ipv4_address: 172.28.0.2
+
+  wazuh.manager:
+    image: wazuh/wazuh-manager:4.9.0
+    container_name: wazuh-manager
+    hostname: wazuh.manager
+    restart: unless-stopped
+    depends_on:
+      - wazuh.indexer
+    ports:
+      - "1514:1514/tcp"  # Agent event communication
+      - "1515:1515/tcp"  # Agent enrollment service (authd)
+      - "514:514/udp"    # Syslog ingestion (Network devices / Suricata)
+      - "55000:55000/tcp"# Wazuh REST API (used by Python AI & Streamlit)
+    environment:
+      - INDEXER_URL=https://172.28.0.2:9200
+      - INDEXER_USER=admin
+      - INDEXER_PASSWORD=${WAZUH_INDEXER_PASSWORD:-SecretPassword123!}
+      - FILEBEAT_SSL_VERIFICATION_MODE=full
+      - SSL_CERTIFICATE_AUTHORITIES=/etc/ssl/root-ca.pem
+      - SSL_CERTIFICATE=/etc/ssl/filebeat.pem
+      - SSL_KEY=/etc/ssl/filebeat-key.pem
+      - API_USERNAME=${WAZUH_API_USER:-wazuh-wui}
+      - API_PASSWORD=${WAZUH_API_PASSWORD:-SecretPassword123!}
+    deploy:
+      resources:
+        limits:
+          memory: 1280M
+    volumes:
+      - wazuh-manager-data:/var/ossec/data
+      - wazuh-manager-etc:/var/ossec/etc
+      - ../configs/wazuh_manager/ossec.conf:/var/ossec/etc/ossec.conf:rw
+      - ../configs/wazuh_manager/local_rules.xml:/var/ossec/etc/rules/local_rules.xml:rw
+      - ./certs/root-ca.pem:/etc/ssl/root-ca.pem:ro
+      - ./certs/filebeat.pem:/etc/ssl/filebeat.pem:ro
+      - ./certs/filebeat-key.pem:/etc/ssl/filebeat-key.pem:ro
+    networks:
+      wazuh-soc-net:
+        ipv4_address: 172.28.0.3
+
+  wazuh.dashboard:
+    image: wazuh/wazuh-dashboard:4.9.0
+    container_name: wazuh-dashboard
+    hostname: wazuh.dashboard
+    restart: unless-stopped
+    depends_on:
+      - wazuh.indexer
+      - wazuh.manager
+    ports:
+      - "443:5601"       # HTTPS Web Dashboard
+    environment:
+      - INDEXER_URL=https://172.28.0.2:9200
+      - INDEXER_USERNAME=admin
+      - INDEXER_PASSWORD=${WAZUH_INDEXER_PASSWORD:-SecretPassword123!}
+      - WAZUH_API_URL=https://172.28.0.3:55000
+      - API_USERNAME=${WAZUH_API_USER:-wazuh-wui}
+      - API_PASSWORD=${WAZUH_API_PASSWORD:-SecretPassword123!}
+    deploy:
+      resources:
+        limits:
+          memory: 640M
+    volumes:
+      - ./certs/root-ca.pem:/usr/share/wazuh-dashboard/certs/root-ca.pem:ro
+      - ./certs/wazuh.dashboard.pem:/usr/share/wazuh-dashboard/certs/wazuh.dashboard.pem:ro
+      - ./certs/wazuh.dashboard-key.pem:/usr/share/wazuh-dashboard/certs/wazuh.dashboard-key.pem:ro
+      - ./config/dashboard/opensearch_dashboards.yml:/usr/share/wazuh-dashboard/config/opensearch_dashboards.yml:ro
+    networks:
+      wazuh-soc-net:
+        ipv4_address: 172.28.0.4
+
+volumes:
+  wazuh-indexer-data:
+  wazuh-manager-data:
+  wazuh-manager-etc:
+
+networks:
+  wazuh-soc-net:
+    name: wazuh-soc-net
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.28.0.0/16

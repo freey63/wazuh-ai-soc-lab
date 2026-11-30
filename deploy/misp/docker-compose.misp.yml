@@ -1,0 +1,48 @@
+# ==============================================================================
+# MODULE 6: MISP THREAT INTELLIGENCE PLATFORM (DOCKER TEMPLATE)
+# ==============================================================================
+# Run on a dedicated VM or Docker host (recommended >= 3 GB RAM for MISP).
+# Supply credentials via environment variables — NEVER commit real passwords.
+# ==============================================================================
+
+version: "3.8"
+
+services:
+  misp-db:
+    image: mariadb:10.11
+    container_name: misp-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: misp
+      MYSQL_USER: misp
+      MYSQL_PASSWORD: ${MISP_DB_PASSWORD:?Set MISP_DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MISP_DB_ROOT_PASSWORD:?Set MISP_DB_ROOT_PASSWORD in .env}
+    volumes:
+      - misp-db-data:/var/lib/mysql
+
+  misp-redis:
+    image: redis:7-alpine
+    container_name: misp-redis
+    restart: unless-stopped
+
+  misp-core:
+    image: ghcr.io/misp/misp-docker/misp-core:latest
+    container_name: misp-core
+    restart: unless-stopped
+    depends_on:
+      - misp-db
+      - misp-redis
+    ports:
+      - "8443:443"
+    environment:
+      MYSQL_HOST: misp-db
+      MYSQL_DATABASE: misp
+      MYSQL_USER: misp
+      MYSQL_PASSWORD: ${MISP_DB_PASSWORD:?Set MISP_DB_PASSWORD in .env}
+      REDIS_HOST: misp-redis
+      BASE_URL: ${MISP_URL:-https://localhost:8443}
+      ADMIN_EMAIL: ${MISP_ADMIN_EMAIL:-admin@soc-lab.local}
+      ADMIN_PASSWORD: ${MISP_ADMIN_PASSWORD:?Set MISP_ADMIN_PASSWORD in .env}
+
+volumes:
+  misp-db-data:

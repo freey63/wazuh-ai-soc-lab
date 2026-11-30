@@ -1,0 +1,40 @@
+# Python virtual environments & bytecode
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Sensitive secrets & environment variables (DevSecOps Rule: NEVER COMMIT SECRETS)
+.env
+.env.local
+.env.production
+*.pem
+*.key
+*.crt
+*.pfx
+
+# Certificates generated during deployment
+deploy/certs/
+deploy/wazuh-certs/
+
+# Local threat intel cache & temporary SQLite databases
+threat_intel/cache/*.json
+threat_intel/cache/*.db
+*.sqlite3
+
+# Logs & temporary runtimes
+*.log
+logs/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# macOS system files
+.DS_Store
+.AppleDouble
+.LSOverride
+._*

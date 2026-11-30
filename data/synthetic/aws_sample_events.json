@@ -1,0 +1,64 @@
+{
+  "cloudtrail_events": [
+    {
+      "eventVersion": "1.08",
+      "eventTime": "2026-11-25T10:15:00Z",
+      "eventSource": "signin.amazonaws.com",
+      "eventName": "ConsoleLogin",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "198.51.100.42",
+      "userIdentity": {
+        "type": "IAMUser",
+        "userName": "lab-test-user"
+      },
+      "responseElements": {
+        "ConsoleLogin": "Failure"
+      },
+      "errorMessage": "Failed authentication"
+    }
+  ],
+  "guardduty_findings": [
+    {
+      "schemaVersion": "2.0",
+      "id": "synthetic-gd-finding-0001",
+      "region": "us-east-1",
+      "type": "Recon:EC2/PortProbeUnprotectedPort",
+      "severity": 5.0,
+      "title": "Unprotected port on EC2 instance is being probed.",
+      "service": {
+        "action": {
+          "actionType": "PORT_PROBE",
+          "portProbeAction": {
+            "portProbeDetails": [
+              {
+                "localPortDetails": {
+                  "port": 22,
+                  "portName": "SSH"
+                },
+                "remoteIpDetails": {
+                  "ipAddressV4": "198.51.100.42"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "vpc_flow_logs": [
+    {
+      "version": 2,
+      "account_id": "000000000000",
+      "interface_id": "eni-00000000000000000",
+      "srcaddr": "198.51.100.42",
+      "dstaddr": "10.0.1.15",
+      "srcport": 54321,
+      "dstport": 22,
+      "protocol": 6,
+      "packets": 4,
+      "bytes": 240,
+      "action": "REJECT",
+      "log_status": "OK"
+    }
+  ]
+}

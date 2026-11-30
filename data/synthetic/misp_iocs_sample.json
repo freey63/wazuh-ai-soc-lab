@@ -1,0 +1,62 @@
+{
+  "ips": [
+    {
+      "indicator_type": "ip",
+      "value": "198.51.100.42",
+      "attribute_type": "ip-src",
+      "event_id": "1001",
+      "category": "Network activity",
+      "comment": "Synthetic external scanner / brute-force IP (RFC 5737 TEST-NET-2)",
+      "to_ids": true
+    },
+    {
+      "indicator_type": "ip",
+      "value": "203.0.113.77",
+      "attribute_type": "ip-dst",
+      "event_id": "1002",
+      "category": "Network activity",
+      "comment": "Synthetic C2 destination test IP (RFC 5737 TEST-NET-3)",
+      "to_ids": true
+    }
+  ],
+  "domains": [
+    {
+      "indicator_type": "domain",
+      "value": "c2-test-indicator.example.invalid",
+      "attribute_type": "domain",
+      "event_id": "1002",
+      "category": "Network activity",
+      "comment": "Synthetic malicious C2 domain (RFC 2606 .invalid)",
+      "to_ids": true
+    },
+    {
+      "indicator_type": "domain",
+      "value": "phish-sim.example.invalid",
+      "attribute_type": "hostname",
+      "event_id": "1003",
+      "category": "Payload delivery",
+      "comment": "Synthetic phishing domain (RFC 2606 .invalid)",
+      "to_ids": true
+    }
+  ],
+  "hashes": [
+    {
+      "indicator_type": "hash",
+      "value": "000000000000000000000000000000000000000000000000000000000000dead",
+      "attribute_type": "sha256",
+      "event_id": "1004",
+      "category": "Payload delivery",
+      "comment": "Synthetic test payload SHA-256 hash for lab correlation",
+      "to_ids": true
+    },
+    {
+      "indicator_type": "hash",
+      "value": "deadbeefdeadbeefdeadbeefdeadbeef",
+      "attribute_type": "md5",
+      "event_id": "1004",
+      "category": "Payload delivery",
+      "comment": "Synthetic test payload MD5 hash for lab correlation",
+      "to_ids": true
+    }
+  ]
+}

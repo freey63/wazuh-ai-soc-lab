@@ -1,0 +1,58 @@
+[
+  {
+    "timestamp": "2026-11-25T10:30:01.123456+0000",
+    "flow_id": 1000000000001,
+    "in_iface": "eth0",
+    "event_type": "alert",
+    "src_ip": "198.51.100.42",
+    "src_port": 51234,
+    "dest_ip": "192.168.64.11",
+    "dest_port": 22,
+    "proto": "TCP",
+    "alert": {
+      "action": "allowed",
+      "gid": 1,
+      "signature_id": 9000001,
+      "rev": 1,
+      "signature": "SOC-LAB Potential TCP SYN Port Scan Detected",
+      "category": "Attempted Information Leak",
+      "severity": 2
+    }
+  },
+  {
+    "timestamp": "2026-11-25T10:31:15.654321+0000",
+    "flow_id": 1000000000002,
+    "in_iface": "eth0",
+    "event_type": "alert",
+    "src_ip": "192.168.64.11",
+    "src_port": 49812,
+    "dest_ip": "203.0.113.77",
+    "dest_port": 4444,
+    "proto": "TCP",
+    "alert": {
+      "action": "allowed",
+      "gid": 1,
+      "signature_id": 9000003,
+      "rev": 1,
+      "signature": "SOC-LAB Suspicious Outbound Connection to Test C2 Port",
+      "category": "A Network Trojan was detected",
+      "severity": 1
+    }
+  },
+  {
+    "timestamp": "2026-11-25T10:31:15.100000+0000",
+    "flow_id": 1000000000003,
+    "in_iface": "eth0",
+    "event_type": "dns",
+    "src_ip": "192.168.64.11",
+    "src_port": 53421,
+    "dest_ip": "192.168.64.1",
+    "dest_port": 53,
+    "proto": "UDP",
+    "dns": {
+      "type": "query",
+      "rrname": "c2-test-indicator.example.invalid",
+      "rrtype": "A"
+    }
+  }
+]

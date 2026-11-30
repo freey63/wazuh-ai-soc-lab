@@ -1,0 +1,116 @@
+<!-- Custom Detection Rules for Module 4 (AI-Powered SOC Home Lab) -->
+<!-- Rule ID range 100000-120000 is reserved for custom Wazuh user rules. -->
+<group name="local,custom_detections,">
+
+  <!-- Initial rule template to verify rule compilation -->
+  <rule id="100001" level="3">
+    <description>Custom rule group initialized for AI-Powered SOC Lab</description>
+  </rule>
+
+  <!-- ===================================================================== -->
+  <!-- 1. BRUTE-FORCE ATTACK DETECTION (MITRE T1110.001)                     -->
+  <!-- ===================================================================== -->
+  <rule id="100110" level="10" frequency="6" timeframe="60">
+    <if_matched_sid>5716</if_matched_sid>
+    <same_source_ip />
+    <description>Custom SOC: SSH brute-force attack detected (6+ failed logins in 60s from $(srcip))</description>
+    <group>brute_force,authentication_failures,pci_dss_11.4,</group>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+  </rule>
+
+  <rule id="100111" level="10" frequency="6" timeframe="60">
+    <if_matched_sid>60122</if_matched_sid>
+    <same_field>win.eventdata.ipAddress</same_field>
+    <description>Custom SOC: Windows logon brute-force detected (6+ Event ID 4625 failures in 60s)</description>
+    <group>brute_force,windows_security,authentication_failures,</group>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+  </rule>
+
+  <!-- ===================================================================== -->
+  <!-- 2. SUSPICIOUS POWERSHELL DETECTION (MITRE T1059.001, T1027, T1105)    -->
+  <!-- ===================================================================== -->
+  <rule id="100120" level="12">
+    <if_group>windows</if_group>
+    <regex type="pcre2">(?i)(powershell|pwsh).*(-enc\b|-encodedcommand\b|-w\s+hidden|-windowstyle\s+hidden|-nop\b|-noni\b|executionpolicy\s+bypass)</regex>
+    <description>Custom SOC: Suspicious encoded or hidden PowerShell execution detected</description>
+    <group>suspicious_powershell,windows_powershell,</group>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1027</id>
+    </mitre>
+  </rule>
+
+  <rule id="100121" level="12">
+    <if_group>windows</if_group>
+    <regex type="pcre2">(?i)(invoke-expression|\biex\b|net\.webclient|downloadstring|downloadfile|invoke-webrequest)</regex>
+    <description>Custom SOC: Potential PowerShell download cradle or in-memory execution detected</description>
+    <group>suspicious_powershell,windows_powershell,</group>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1105</id>
+    </mitre>
+  </rule>
+
+  <!-- ===================================================================== -->
+  <!-- 3. PRIVILEGE ESCALATION DETECTION (MITRE T1548.003, T1098)            -->
+  <!-- ===================================================================== -->
+  <rule id="100130" level="10">
+    <if_group>syslog</if_group>
+    <regex type="pcre2">(?i)(user NOT in sudoers|pam_unix\(sudo:auth\): authentication failure)</regex>
+    <description>Custom SOC: Unauthorized sudo privilege escalation attempt on Linux host</description>
+    <group>privilege_escalation,sudo_abuse,</group>
+    <mitre>
+      <id>T1548.003</id>
+    </mitre>
+  </rule>
+
+  <rule id="100131" level="12">
+    <if_group>syslog</if_group>
+    <regex type="pcre2">(?i)(usermod\s+.*-aG\s+(sudo|wheel|admin)|chmod\s+[ug]\+s\s+|chmod\s+4[0-7]{3}\s+)</regex>
+    <description>Custom SOC: Suspicious Linux privilege escalation command (sudo group or SUID change)</description>
+    <group>privilege_escalation,</group>
+    <mitre>
+      <id>T1548.001</id>
+      <id>T1548.003</id>
+    </mitre>
+  </rule>
+
+  <rule id="100132" level="11">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^(4728|4732|4756)$</field>
+    <description>Custom SOC: User added to privileged Windows security group (Event $(win.system.eventID))</description>
+    <group>privilege_escalation,windows_security,</group>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+  </rule>
+
+  <!-- ===================================================================== -->
+  <!-- 4. UNAUTHORIZED ACCESS DETECTION (MITRE T1078, T1110)                 -->
+  <!-- ===================================================================== -->
+  <rule id="100140" level="10">
+    <if_group>sshd</if_group>
+    <regex type="pcre2">(?i)(Invalid user\s+\S+|Failed password for (invalid user )?root)</regex>
+    <description>Custom SOC: Unauthorized SSH access attempt targeting invalid or root account</description>
+    <group>unauthorized_access,sshd,</group>
+    <mitre>
+      <id>T1078</id>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+
+  <rule id="100141" level="10">
+    <if_group>amazon</if_group>
+    <regex type="pcre2">(?i)("ConsoleLogin"\s*:\s*"Failure"|"errorCode"\s*:\s*"(AccessDenied|UnauthorizedOperation)")</regex>
+    <description>Custom SOC: Unauthorized AWS console login or denied API access detected</description>
+    <group>unauthorized_access,aws_security,</group>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+  </rule>
+
+</group>

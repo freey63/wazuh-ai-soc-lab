@@ -1,0 +1,26 @@
+# SOC Analyst Portal & Visualization
+streamlit>=1.30.0
+altair>=5.0.0
+plotly>=5.18.0
+
+# Data Analysis & Handling
+pandas>=2.0.0
+numpy>=1.24.0
+
+# HTTP & API Communication (Wazuh API, MISP REST API)
+requests>=2.31.0
+urllib3>=2.0.0
+
+# Environment & DevSecOps Secret Management
+python-dotenv>=1.0.0
+pydantic>=2.5.0
+
+# AI & LLM Integration (Module 9)
+openai>=1.10.0
+google-generativeai>=0.4.0
+
+# Reporting & Exporting
+fpdf2>=2.7.0
+
+# Testing & Verification
+pytest>=7.4.0

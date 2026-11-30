@@ -1,0 +1,39 @@
+<ossec_config>
+  <!-- ===================================================================== -->
+  <!-- MODULE 3: WAZUH AWS INTEGRATION (Merge into /var/ossec/etc/ossec.conf)-->
+  <!-- Uses AWS profile (~/.aws/credentials or IAM Role) — NEVER hardcode    -->
+  <!-- AWS_ACCESS_KEY_ID or AWS_SECRET_ACCESS_KEY inside ossec.conf.         -->
+  <!-- ===================================================================== -->
+
+  <wodle name="aws-s3">
+    <disabled>no</disabled>
+    <interval>10m</interval>
+    <run_on_start>yes</run_on_start>
+    <skip_on_error>yes</skip_on_error>
+
+    <!-- 1. AWS CloudTrail (Control-plane API & IAM audit logs) -->
+    <bucket type="cloudtrail">
+      <name>YOUR_CLOUDTRAIL_BUCKET</name>
+      <aws_profile>wazuh-soc-lab</aws_profile>
+      <regions>us-east-1</regions>
+      <remove_from_bucket>no</remove_from_bucket>
+    </bucket>
+
+    <!-- 2. AWS GuardDuty (Threat detection findings exported to S3) -->
+    <bucket type="guardduty">
+      <name>YOUR_GUARDDUTY_BUCKET</name>
+      <aws_profile>wazuh-soc-lab</aws_profile>
+      <regions>us-east-1</regions>
+      <remove_from_bucket>no</remove_from_bucket>
+    </bucket>
+
+    <!-- 3. AWS VPC Flow Logs (Network accept/reject traffic metadata) -->
+    <bucket type="vpcflow">
+      <name>YOUR_VPCFLOW_BUCKET</name>
+      <aws_profile>wazuh-soc-lab</aws_profile>
+      <regions>us-east-1</regions>
+      <remove_from_bucket>no</remove_from_bucket>
+    </bucket>
+  </wodle>
+
+</ossec_config>
