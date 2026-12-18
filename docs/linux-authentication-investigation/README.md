@@ -50,9 +50,9 @@ This project demonstrates a basic SOC Analyst Level 1 investigation using Linux 
 
 ## Security Analysis
 
-Three failed SSH authentication attempts were identified for an invalid username from localhost (`127.0.0.1`). One successful SSH login was identified from `192.168.64.1`.
+The investigation identified three failed SSH login attempts for an invalid username (`wronguser`) from localhost (`127.0.0.1`) and one successful SSH login from `192.168.64.1`.
 
-The failed attempts were intentionally generated for this controlled lab exercise. They do not indicate a confirmed external attack.
+The events were reviewed as part of a controlled Linux authentication monitoring exercise.
 
 ## Screenshots and Evidence
 
